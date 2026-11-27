@@ -1,4 +1,4 @@
-# Il Messalino 38.1 Beta
+# Il Messalino 38.2 Beta
 
 Ambiente separato per il collaudo: https://gfantola.github.io/messalino-beta/
 
@@ -9,6 +9,8 @@ Derivato da Messalino_v38_Collaudo.zip. Il sito stabile non viene modificato.
 Questo repository contiene codice, calendario 2026–2030 e indici, senza l'archivio integrale dei testi CEI. Importare dal pannello «Testi sul dispositivo» il file personale aggiornato `Messalino_v38_1_testi_locali.json`. Sono ancora accettati `Messalino_v38_testi_locali.json` e `index.html` dello ZIP originale, che mantengono le nove lacune dell'anno B. Non caricare gli archivi personali nel repository pubblico.
 
 Il file viene verificato tramite SHA-256 e salvato in IndexedDB, senza inviarlo in rete. La disponibilità di un file non equivale a una licenza di redistribuzione. La verifica dei diritti dell'archivio integrale resta aperta; consultate le note legali di BibbiaEDU: https://www.bibbiaedu.it/site/twig/templates/v3/html/notelegali/
+
+La versione 38.2 verifica il salvataggio rileggendo il file e conserva una seconda copia locale in una cache personale separata dagli aggiornamenti dell'app. Alla riapertura prova entrambe le copie e recupera quella valida; gli archivi precedenti vengono migrati automaticamente. Se supportato, all'importazione richiede la conservazione persistente al browser, che decide se concederla. Nessun testo viene inviato al server. La perdita completa dei dati dell'app richiede comunque una nuova importazione: la copia di recupero non sostituisce il file personale da conservare.
 
 ## Collaudo iPhone
 

@@ -1,3 +1,14 @@
+# Revisioni della beta
+
+## 38.2: croce e conservazione dei testi
+
+- Croce disegnata in SVG, indipendente dai caratteri emoji del dispositivo.
+- Salvataggio dell'archivio verificato tramite rilettura prima della riapertura.
+- Copia locale di recupero separata dalle cache dell'app, ripristino automatico e migrazione degli archivi già importati.
+- Avvio del calendario anche se un archivio locale non risponde; richiesta facoltativa di conservazione persistente al browser.
+- L'utente segnala che la perdita dell'archivio avviene aprendo dall'icona Home. Causa specifica iPhone non riprodotta; da ricollaudare sul dispositivo dopo l'aggiornamento.
+- Verifiche automatiche: ripristino dopo perdita della copia IndexedDB, salvataggio con IndexedDB indisponibile, conservazione della copia personale durante gli aggiornamenti, cancellazione di entrambe le copie e compatibilità del calendario.
+
 # Revisione 38.1
 
 ## Contenuti personali
