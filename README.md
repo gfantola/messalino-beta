@@ -1,2 +1,30 @@
-# messalino-beta
-Il Messalino – Ambiente di sviluppo e collaudo
+# Il Messalino 38 Beta
+
+Ambiente separato per il collaudo: https://gfantola.github.io/messalino-beta/
+
+Derivato da Messalino_v38_Collaudo.zip. Il sito stabile non viene modificato.
+
+## Testi personali
+
+Questo repository contiene codice, calendario 2026–2030 e indici, senza l'archivio integrale dei testi CEI. Importare dal pannello «Testi sul dispositivo» il file personale `Messalino_v38_testi_locali.json` oppure `index.html` estratto dallo ZIP originale v38. Non caricare questi due file nel repository pubblico.
+
+Il file viene verificato tramite SHA-256 e salvato in IndexedDB, senza inviarlo in rete. La disponibilità di un file non equivale a una licenza di redistribuzione. La verifica dei diritti dell'archivio integrale resta aperta; consultate le note legali di BibbiaEDU: https://www.bibbiaedu.it/site/twig/templates/v3/html/notelegali/
+
+## Collaudo iPhone
+
+1. Aprire la beta in Safari, espandere «Installazione e disponibilità offline» e attendere la conferma.
+2. Condividi → Aggiungi alla schermata Home. L'icona si chiama «Messalino Beta».
+3. Aprire dall'icona e importare i testi dal dispositivo. Se Safari e l'app Home hanno archivi separati, importare nel contesto effettivamente utilizzato.
+4. Provare data odierna, precedente/successiva, cinque parti della Messa, formulari, prefazi, preghiere eucaristiche, caratteri e modalità notturna.
+5. Attivare modalità aereo, chiudere e riaprire dall'icona, cambiare data e verificare letture e preferenze.
+6. Riattivare la rete e annotare modello, versione iOS ed eventuali anomalie.
+
+I PDF collegati manualmente durano per la sessione e vanno riselezionati alla riapertura. I dati locali possono essere rimossi dal browser o dall'utente: conservare il file di importazione. «Rimuovi testi» cancella l'archivio della sola beta, nel contesto attuale.
+
+## Limiti e aggiornamenti
+
+Testi estratti non ancora validati integralmente; nove formulari dell'anno B risultano incompleti nella documentazione del pacchetto. La beta non certifica la completezza liturgica e non sostituisce i libri originali. Collaudo iPhone reale da effettuare.
+
+Cache, database e preferenze sono specifici della beta. Il service worker controlla soltanto `/messalino-beta/` e rimuove esclusivamente cache con prefisso `messalino-beta-v38-`. Non cancella cache o preferenze del sito stabile.
+
+Per aggiornare codice o risorse incrementare il nome della cache in `sw.js` e `pwa.js` insieme. Per un nuovo archivio personale aggiornare hash, versione e istruzioni in `archive.js` dopo verifica. Pubblicare soltanto i file di questa cartella. `.nojekyll` abilita la pubblicazione statica senza trasformazioni.
