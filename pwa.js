@@ -16,7 +16,7 @@
     try {
       const registration = await navigator.serviceWorker.register('./sw.js', {scope:'./'});
       await navigator.serviceWorker.ready;
-      const cache = await caches.open('messalino-beta-v38-local-3');
+      const cache = await caches.open('messalino-beta-v38-local-4');
       const assets = ['./index.html','./archive.js','./app.js','./pwa.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png'];
       const hits = await Promise.all(assets.map(asset => cache.match(new URL(asset,location.href))));
       status.textContent = hits.every(Boolean) ? 'Risorse della beta salvate. Il funzionamento offline su iPhone è ancora in verifica.' : 'Preparazione offline incompleta. Riprova con Internet attivo.';

@@ -1,4 +1,4 @@
-# Il Messalino 38.2 Beta
+# Il Messalino 38.3 Beta
 
 Ambiente separato per il collaudo: https://gfantola.github.io/messalino-beta/
 
@@ -11,6 +11,10 @@ Questo repository contiene codice, calendario 2026–2030 e indici, senza l'arch
 Il file viene verificato tramite SHA-256 e salvato in IndexedDB, senza inviarlo in rete. La disponibilità di un file non equivale a una licenza di redistribuzione. La verifica dei diritti dell'archivio integrale resta aperta; consultate le note legali di BibbiaEDU: https://www.bibbiaedu.it/site/twig/templates/v3/html/notelegali/
 
 La versione 38.2 verifica il salvataggio rileggendo il file e conserva una seconda copia locale in una cache personale separata dagli aggiornamenti dell'app. Alla riapertura prova entrambe le copie e recupera quella valida; gli archivi precedenti vengono migrati automaticamente. Se supportato, all'importazione richiede la conservazione persistente al browser, che decide se concederla. Nessun testo viene inviato al server. La perdita completa dei dati dell'app richiede comunque una nuova importazione: la copia di recupero non sostituisce il file personale da conservare.
+
+La versione 38.3 separa l'avvio delle letture dalla riparazione delle copie locali, che prosegue senza bloccare la visualizzazione. Quando trova i testi, chiude i controlli di importazione e propone «Vai alle letture». La scritta del selettore file non indica la presenza o assenza dell'archivio salvato.
+
+In «Gestisci o aggiorna i testi → Verifica della memoria», «Controlla archivio» mostra modalità di apertura, presenza di una precedente importazione, esito delle due letture locali ed eventuali errori della visualizzazione. Il rapporto non contiene i testi personali e non viene trasmesso. Sul dispositivo dell'utente il messaggio di archivio ripristinato coesiste con la segnalazione di letture non visibili: il problema non è ancora dichiarato risolto.
 
 ## Collaudo iPhone
 

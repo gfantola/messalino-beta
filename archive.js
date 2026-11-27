@@ -8,6 +8,52 @@ const TEXT_BACKUP_KEY = new URL('./__personal_archive_v38', location.href).href;
 const archiveStatus = document.getElementById('textStatus');
 const importInput = document.getElementById('textImport');
 const removeButton = document.getElementById('textRemove');
+const MEMORY_MARKER = 'messalino-beta-memory-check';
+let previousMemoryMarker = false;
+try {
+  previousMemoryMarker = localStorage.getItem(MEMORY_MARKER) === 'imported';
+} catch { /* Report only; localStorage is not used for the texts. */ }
+function showMemoryReport(lines) {
+  const box = document.getElementById('memoryReport');
+  if (!box) return;
+  const home = navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+  box.textContent = ['Beta 38.3', 'Apertura: '+(home?'app Home':'browser'), 'Importazione precedente registrata: '+(previousMemoryMarker?'sì':'no'), ...lines].join('\n');
+}
+async function inspectLocalCopies(reads) {
+  const labels = ['Archivio principale','Copia di recupero'];
+  return Promise.all(reads.map(async(result,i)=>{
+    if (result.status === 'rejected') return labels[i]+': errore '+(result.reason?.name||'lettura')+' — '+(result.reason?.message||'non disponibile');
+    if (!result.value) return labels[i]+': vuoto';
+    try { await validateArchive(result.value); return labels[i]+': presente e valido'; }
+    catch (error) { return labels[i]+': presente ma non riconosciuto — '+error.message; }
+  }));
+}
+async function refreshMemoryReport() {
+  showMemoryReport(['Controllo in corso…']);
+  const reads = await Promise.allSettled([storageDeadline(textStore('readonly')),storageDeadline(textBackup('readonly'))]);
+  showMemoryReport(await inspectLocalCopies(reads));
+}
+const memoryCheck = document.getElementById('memoryCheck');
+let renderingFailure = '';
+function recordRenderingFailure(error) {
+  renderingFailure = error?.message || String(error || 'Errore di visualizzazione');
+  const box = document.getElementById('readingCheck');
+  if (box) box.textContent = 'Visualizzazione non riuscita: '+renderingFailure;
+}
+window.addEventListener('error',event=>recordRenderingFailure(event.error || event.message));
+window.addEventListener('unhandledrejection',event=>recordRenderingFailure(event.reason));
+window.messalinoReadingFailure = recordRenderingFailure;
+window.messalinoCheckReadings = () => {
+  const count = document.querySelectorAll('#day .readingText').length;
+  const box = document.getElementById('readingCheck');
+  if (box) box.textContent = renderingFailure ? 'Visualizzazione non riuscita: '+renderingFailure : count ? 'Blocchi di testo visualizzati: '+count : 'Nessun blocco di testo visualizzato per la scelta attuale.';
+};
+const goReadings = document.getElementById('goReadings');
+if (goReadings) goReadings.onclick = () => (document.getElementById('rite-2') || document.getElementById('day')).scrollIntoView({behavior:'smooth',block:'start'});
+if (memoryCheck) memoryCheck.onclick = async () => {
+  memoryCheck.disabled = true;
+  try { await refreshMemoryReport(); window.messalinoCheckReadings(); } finally { memoryCheck.disabled = false; }
+};
 function storageDeadline(promise) {
   return new Promise((resolve,reject) => {
     const timer = setTimeout(() => reject(new Error('Memoria locale non disponibile in tempo utile.')),6000);
@@ -66,6 +112,7 @@ window.messalinoHasTexts = false;
 window.messalinoArchiveReady = (async () => {
   try {
     const reads = await Promise.allSettled([storageDeadline(textStore('readonly')),storageDeadline(textBackup('readonly'))]);
+    showMemoryReport(await inspectLocalCopies(reads));
     const candidates = [];
     for (const result of reads) if (result.status === 'fulfilled' && result.value) {
       try { candidates.push({raw:result.value,archive:await validateArchive(result.value)}); } catch { /* Try the other independent local copy. */ }
@@ -76,9 +123,15 @@ window.messalinoArchiveReady = (async () => {
       document.getElementById('data').textContent = saved;
       window.messalinoHasTexts = true;
       removeButton.hidden = false;
-      archiveStatus.textContent = (archive.archiveRevision === '38.1' ? 'Testi 38.1 ripristinati automaticamente.' : 'Testi v38 ripristinati. Puoi importarvi la revisione 38.1.') + ' Apri sempre la beta dallo stesso browser o dalla stessa icona Home.';
+      archiveStatus.textContent = 'Archivio personale '+(archive.archiveRevision || '38')+' ritrovato. Non serve selezionare nuovamente il file.';
+      const manage = document.getElementById('textManage');
+      if (manage) manage.open = false;
+      const manageLabel = document.getElementById('textManageLabel');
+      if (manageLabel) manageLabel.textContent = 'Gestisci o aggiorna i testi';
+      if (goReadings) goReadings.hidden = false;
       // Migrate legacy imports and repair either local copy without delaying the app.
-      await savePersonalTexts(saved).catch(() => {});
+      // Never block rendering on a repair write. Import/removal wait for it separately.
+      window.messalinoStorageRepair = savePersonalTexts(saved).catch(() => {});
     } else archiveStatus.textContent = reads.every(r=>r.status === 'rejected') ? 'Questo browser non rende disponibile la memoria locale. Apri la beta in Safari normale e importa lì.' : 'Nessun testo salvato in questo browser. Importa una volta e riapri sempre nello stesso browser o dalla stessa icona Home.';
   } catch (error) {
     archiveStatus.textContent = 'Archivio locale non disponibile: '+error.message+' Puoi consultare il calendario e riprovare l’importazione.';
@@ -90,6 +143,7 @@ importInput.onchange = async () => {
   importInput.disabled = true;
   try {
     await window.messalinoArchiveReady;
+    await window.messalinoStorageRepair;
     if (file.size > 15000000) throw new Error('Il file supera il limite di 15 MB.');
     archiveStatus.textContent = 'Verifica e salvataggio sul dispositivo…';
     let raw = await file.text();
@@ -101,6 +155,7 @@ importInput.onchange = async () => {
     }
     await validateArchive(raw);
     await savePersonalTexts(raw);
+    try { localStorage.setItem(MEMORY_MARKER,'imported'); previousMemoryMarker = true; } catch { /* The report exposes that this marker could not survive. */ }
     // WebKit decides whether to grant persistent storage; a refusal is not a failed import.
     try { if (navigator.storage?.persist) await storageDeadline(navigator.storage.persist()); } catch { /* Optional browser support. */ }
     archiveStatus.textContent = 'Salvataggio verificato sul dispositivo. Riapertura della beta…';
@@ -113,6 +168,6 @@ importInput.onchange = async () => {
 };
 removeButton.onclick = async () => {
   removeButton.disabled = true;
-  try { await window.messalinoArchiveReady; await Promise.all([textStore('readwrite', null),textBackup('readwrite', null)]); location.reload(); }
+  try { await window.messalinoArchiveReady; await window.messalinoStorageRepair; await Promise.all([textStore('readwrite', null),textBackup('readwrite', null)]); try { localStorage.removeItem(MEMORY_MARKER); } catch {} location.reload(); }
   catch (error) { archiveStatus.textContent = 'Rimozione non riuscita: '+error.message; removeButton.disabled = false; }
 };

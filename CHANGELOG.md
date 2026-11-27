@@ -1,5 +1,13 @@
 # Revisioni della beta
 
+## 38.3: diagnosi della visualizzazione su iPhone
+
+- Una schermata dell'utente conferma che la 38.2 riconosce l'archivio, ma l'utente riferisce assenza delle letture. La causa sul dispositivo resta aperta.
+- Il ripristino in memoria avvia subito le letture: le scritture per riparare le copie locali proseguono separatamente. Importazione e rimozione attendono la fine di tali scritture per evitare conflitti.
+- Controlli di importazione richiusi quando l'archivio è presente e pulsante «Vai alle letture».
+- Rapporto locale delle due memorie, della modalità di apertura e del numero di blocchi visualizzati; raccolta degli eventuali errori JavaScript di avvio, senza trasmissioni al server.
+- Distinta la disponibilità dell'archivio dalla riuscita della visualizzazione. Serve riscontro sul dispositivo iPhone interessato.
+
 ## 38.2: croce e conservazione dei testi
 
 - Croce disegnata in SVG, indipendente dai caratteri emoji del dispositivo.

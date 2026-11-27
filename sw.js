@@ -1,6 +1,6 @@
 'use strict';
 const PREFIX = 'messalino-beta-v38-';
-const CACHE = PREFIX + 'local-3';
+const CACHE = PREFIX + 'local-4';
 const ASSETS = ['./index.html','./archive.js','./app.js','./pwa.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
